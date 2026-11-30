@@ -458,5 +458,54 @@ describe("QueryController", function () {
                 "i18n replacement failed for choice.text.",
             );
         });
+        it("filters choices using when() callback", async function () {
+            const prevIndex = getIndex("pre-when");
+            controller._index = prevIndex;
+            const { question } = await controller.advance("test-answer");
+            assert.ok(question.choices, "Question has no choices.");
+            assert.equal(
+                question.choices.length,
+                2,
+                "Expected 2 choices (option-a and option-c)",
+            );
+            const [a, c] = question.choices;
+            assert.equal(a.id, "option-a", "First choice should be option-a");
+            assert.equal(
+                a.text,
+                "Option A",
+                "First choice text should be Option A",
+            );
+            assert.equal(
+                c.id,
+                "option-c",
+                "Second choice should be option-c (option-b filtered out)",
+            );
+            assert.equal(
+                c.text,
+                "Option C",
+                "Second choice text should be Option C",
+            );
+        });
+        it("includes when() callback in session.choices with filtered results", async function () {
+            const prevIndex = getIndex("pre-when");
+            controller._index = prevIndex;
+            const { session: _sess } = await controller.advance("test-answer");
+            assert.ok(_sess.choices, "session.choices should be set");
+            assert.equal(
+                _sess.choices.length,
+                2,
+                "session.choices should have 2 items",
+            );
+            assert.equal(
+                _sess.choices[0],
+                "option-a",
+                "First session choice should be option-a id",
+            );
+            assert.equal(
+                _sess.choices[1],
+                "option-c",
+                "Second session choice should be option-c id",
+            );
+        });
     });
 });
