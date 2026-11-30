@@ -62,7 +62,7 @@ export class FormSet<Answers, Ref> {
         event: "query",
         cb: (
             question: {
-                choices: Array<{ text: string }>;
+                choices?: Array<{ id: string | number; text: string }>;
                 text: string;
             },
             ref: Ref,
@@ -97,7 +97,23 @@ export interface Query<Answers, Ref> {
     pre?(this: QueryController<Answers, Ref>): Promise<any>;
 
     question?: {
-        choices?: (string | { id: number | string; text: string })[];
+        choices?:
+            | (
+                  | string
+                  | {
+                        id?: number | string;
+                        text?: string;
+                        when?: (this: QueryController<Answers, Ref>) => boolean;
+                    }
+              )[]
+            | ((this: QueryController<Answers, Ref>) => (
+                  | string
+                  | {
+                        id?: number | string;
+                        text?: string;
+                        when?: (this: QueryController<Answers, Ref>) => boolean;
+                    }
+              )[]);
         strict?: boolean;
         retryText?: string;
         text?: string;
