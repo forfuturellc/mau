@@ -271,6 +271,39 @@ describe("QueryController", function () {
                     await this.retry();
                 },
             },
+            {
+                name: "pre-when",
+                text: "pre-when",
+            },
+            {
+                name: "choices-when",
+                text: "choices-when",
+                question: {
+                    choices: [
+                        {
+                            id: "option-a",
+                            text: "Option A",
+                            when: function () {
+                                return true;
+                            },
+                        },
+                        {
+                            id: "option-b",
+                            text: "Option B",
+                            when: function () {
+                                return false;
+                            },
+                        },
+                        {
+                            id: "option-c",
+                            text: "Option C",
+                            when: function () {
+                                return true;
+                            },
+                        },
+                    ],
+                },
+            },
             { name: "end", text: "end" },
         ];
         const getIndex = (name) => queries.findIndex((q) => q.name === name);
