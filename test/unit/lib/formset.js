@@ -230,6 +230,140 @@ describe("FormSet", function() {
                 },
             );
         });
+        it("undoes session put when abort signal fires (no existing session)", async function() {
+            const chatID3 = "99999";
+            const sid3 = formset._prefix(chatID3);
+            const controller = new AbortController();
+            
+            // Start fresh form with signal (no beforeEach state)
+            formset.processForm(formName, chatID3, ref, { signal: controller.signal }).catch(() => {});
+            
+            // Allow first query to be processed
+            await new Promise(resolve => {
+                formset.once("query", resolve);
+            });
+            
+            // Verify session was saved after first query
+            let session = await formset.options.store.get(sid3);
+            assert.ok(session, "Session not found after first query processing.");
+            
+            // Now abort and expect the session to be deleted
+            controller.abort();
+            
+            // Give the abort handler time to execute
+            await new Promise(resolve => setTimeout(resolve, 100));
+            
+            session = await formset.options.store.get(sid3);
+            assert.ok(!session, "Session should be deleted after abort.");
+        });
+        it("undoes session put when abort signal fires (restores existing session to previous state)", async function() {
+            const chatID7 = "77711";
+            const sid7 = formset._prefix(chatID7);
+            
+            // Create initial session by processing the form without signal
+            formset.processForm(formName, chatID7, ref).catch(() => {});
+            await new Promise(resolve => {
+                formset.once("query", resolve);
+            });
+            
+            // Get the initial session state (after first query)
+            const initialSession = await formset.options.store.get(sid7);
+            assert.ok(initialSession, "Initial session not found.");
+            const initialAnswers = JSON.stringify(initialSession.answers);
+            
+            // Now process the second query with abort signal (this should update the session)
+            const controller2 = new AbortController();
+            
+            // Start processing with abort signal
+            formset.process(chatID7, "new answer", ref, { signal: controller2.signal }).catch(() => {});
+            
+            // Give process time to update the session, then abort
+            await new Promise(resolve => setTimeout(resolve, 50));
+            controller2.abort();
+            
+            // Give abort handler time to execute
+            await new Promise(resolve => setTimeout(resolve, 150));
+            
+            // Verify session still exists but was restored to initial state
+            const restoredSession = await formset.options.store.get(sid7);
+            assert.ok(restoredSession, "Session should still exist after abort.");
+            const restoredAnswers = JSON.stringify(restoredSession.answers);
+            assert.equal(initialAnswers, restoredAnswers, "Answers should be restored to initial state.");
+        });
+        it("undoes session del when abort signal fires", async function() {
+            const chatID4 = "88888";
+            const sid4 = formset._prefix(chatID4);
+            const controller = new AbortController();
+            
+            // Create a one-query form to test session deletion on abort
+            formset.addForm("onequery", [
+                { name: "q1", text: "Question 1" },
+            ]);
+            
+            // Start fresh form with signal
+            formset.processForm("onequery", chatID4, ref, { signal: controller.signal }).catch(() => {});
+            
+            // Wait for first query
+            await new Promise(resolve => {
+                formset.once("query", resolve);
+            });
+            
+            // Verify session was saved
+            let session = await formset.options.store.get(sid4);
+            assert.ok(session, "Session not found after first query.");
+            
+            // Complete the form (this will delete the session)
+            await formset.process(chatID4, "answer", ref, { signal: controller.signal }).catch(() => {});
+            
+            // Give time for session deletion
+            await new Promise(resolve => setTimeout(resolve, 50));
+            
+            // Verify session was deleted
+            session = await formset.options.store.get(sid4);
+            assert.ok(!session, "Session should be deleted after form completion.");
+            
+            // Now abort and expect the session to be restored
+            controller.abort();
+            
+            // Give the abort handler time to execute
+            await new Promise(resolve => setTimeout(resolve, 100));
+            
+            session = await formset.options.store.get(sid4);
+            assert.ok(session, "Session should be restored after abort.");
+        });
+        it("emits error event if undo operation fails", function(done) {
+            const chatID6 = "66666";
+            const controller = new AbortController();
+            let callCount = 0;
+            
+            const errorListener = function(error) {
+                formset.removeListener("error", errorListener);
+                assert.ok(error instanceof Error, "Error event did not emit Error instance.");
+                assert.strictEqual(error.code, "ESESSUNDO", "Error should be SessionUndoError.");
+                assert.strictEqual(error.chatID, chatID6, "Error should contain the correct chatID.");
+                done();
+            };
+            formset.on("error", errorListener);
+            
+            // Setup store to fail on undo attempts
+            const originalDel = formset.options.store.del.bind(formset.options.store);
+            formset.options.store.del = async function(sid) {
+                callCount++;
+                // On first delete (normal put undo), fail to trigger error
+                if (callCount === 1) {
+                    throw new Error("Store error on undo");
+                }
+                return originalDel(sid);
+            };
+            
+            // Start a fresh form with signal
+            formset.processForm(formName, chatID6, ref, { signal: controller.signal }).catch(() => {});
+            
+            // Wait for query, then abort to trigger undo
+            formset.once("query", () => {
+                controller.abort();
+            });
+        });
     });
 });
 

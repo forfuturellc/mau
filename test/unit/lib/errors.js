@@ -102,4 +102,19 @@ describe("errors", function() {
             assert.equal(mau.errors.SessionErrorCode, error.code);
         });
     });
+
+    describe(".SessionUndoError", function() {
+        const chatID = "test-chat-123";
+        const error = new mau.errors.SessionUndoError(chatID);
+        it("sub-classes BaseError", function() {
+            assert.ok(error instanceof mau.errors.BaseError);
+        });
+        it(`#code equals ${mau.errors.SessionUndoErrorCode}`, function() {
+            assert.ok(mau.errors.SessionUndoErrorCode, "Error code missing.");
+            assert.equal(mau.errors.SessionUndoErrorCode, error.code);
+        });
+        it("#chatID is provided in constructor()", function() {
+            assert.equal(chatID, error.chatID);
+        });
+    });
 });

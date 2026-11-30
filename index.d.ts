@@ -19,6 +19,11 @@ export namespace errors {
 
     const SessionErrorCode: string;
     class SessionError {}
+
+    const SessionUndoErrorCode: string;
+    class SessionUndoError extends BaseError {
+        chatID: string | number;
+    }
 }
 
 interface AddFormOptions<Answers, Ref> {
@@ -59,6 +64,11 @@ export class FormSet<Answers, Ref> {
     getForms(): Form<Answers, Ref>[];
 
     on(
+        event: "error",
+        cb: (error: Error) => void,
+    ): void;
+
+    on(
         event: "query",
         cb: (
             question: {
@@ -73,6 +83,9 @@ export class FormSet<Answers, Ref> {
         chatId: ChatId,
         text: string,
         ref: Ref,
+        options?: {
+            signal?: AbortSignal;
+        },
     ): Promise<void>;
 
     processForm(
@@ -81,6 +94,7 @@ export class FormSet<Answers, Ref> {
         ref: Ref,
         options?: {
             answers?: Answers;
+            signal?: AbortSignal;
         },
     ): Promise<void>;
 }
