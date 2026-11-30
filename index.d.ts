@@ -27,15 +27,8 @@ export namespace errors {
 }
 
 interface AddFormOptions<Answers, Ref> {
-    cb?: (
-        answers: Answers,
-        ref: Ref,
-    ) => Promise<any>;
-    i18n?: (
-        text: string,
-        answers: Partial<Answers>,
-        ref: Ref,
-    ) => Promise<any>;
+    cb?: (answers: Answers, ref: Ref) => Promise<any>;
+    i18n?: (text: string, answers: Partial<Answers>, ref: Ref) => Promise<any>;
 }
 
 type ChatId = number | string;
@@ -63,10 +56,7 @@ export class FormSet<Answers, Ref> {
 
     getForms(): Form<Answers, Ref>[];
 
-    on(
-        event: "error",
-        cb: (error: Error) => void,
-    ): void;
+    on(event: "error", cb: (error: Error) => void): void;
 
     on(
         event: "query",
@@ -102,10 +92,7 @@ export class FormSet<Answers, Ref> {
 export interface Query<Answers, Ref> {
     name?: keyof Answers;
 
-    post?(
-        this: QueryController<Answers, Ref>,
-        answer: string,
-    ): Promise<any>;
+    post?(this: QueryController<Answers, Ref>, answer: string): Promise<any>;
 
     pre?(this: QueryController<Answers, Ref>): Promise<any>;
 
@@ -125,9 +112,12 @@ export interface QueryController<Answers, Ref> {
     ref: Ref;
 
     do<Key extends keyof Answers>(name: Key): Promise<never>;
-    
+
     getAnswer<Key extends keyof Answers>(): Answers[Key];
-    getAnswer<Key extends keyof Answers>(name: Key, defaultValue?: any): Answers[Key];
+    getAnswer<Key extends keyof Answers>(
+        name: Key,
+        defaultValue?: any,
+    ): Answers[Key];
 
     getAnswers(): Partial<Answers>;
 
@@ -159,9 +149,13 @@ export interface Session {}
 export class SessionStore {
     get(sid: string): Promise<Session>;
 
-    put(sid: string, session: Session, options?: {
-        ttl?: number;
-    }): Promise<void>;
+    put(
+        sid: string,
+        session: Session,
+        options?: {
+            ttl?: number;
+        },
+    ): Promise<void>;
 
     del(sid: string): Promise<boolean>;
 }

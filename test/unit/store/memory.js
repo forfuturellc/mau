@@ -5,19 +5,16 @@
  * Copyright (c) 2017 Forfuture LLC <we@forfuture.co.ke>
  */
 
-
 // built-in modules
 const assert = require("assert");
-
 
 // own modules
 const MemorySessionStore = require("../../../store/memory");
 const { defaultOptions, session, sid } = require("./impl");
 
-
-describe("MemorySessionStore", function() {
-    describe("#put()", function() {
-        it("does not affect other memory stores", async function() {
+describe("MemorySessionStore", function () {
+    describe("#put()", function () {
+        it("does not affect other memory stores", async function () {
             const store1 = new MemorySessionStore();
             const store2 = new MemorySessionStore();
             await store1.put(sid, session, defaultOptions);

@@ -5,18 +5,14 @@
  * Copyright (c) 2017 Forfuture LLC <we@forfuture.co.ke>
  */
 
-
 // built-in modules
 const crypto = require("crypto");
-
 
 // installed modules
 const memory = require("memory-cache");
 
-
 // own modules
 const SessionStore = require("./base");
-
 
 class MemorySessionStore extends SessionStore {
     constructor() {
@@ -37,6 +33,5 @@ class MemorySessionStore extends SessionStore {
         return memory.del(this._prefixSid(sid));
     }
 }
-
 
 exports = module.exports = MemorySessionStore;

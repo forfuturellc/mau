@@ -2,9 +2,9 @@
 
 ## Session spec
 
-|Aspect|Detail|
-|------|:----:|
-|Version|0|
+| Aspect  | Detail |
+| ------- | :----: |
+| Version |   0    |
 
 ```ts
 interface Session {
@@ -32,7 +32,7 @@ interface Session {
     // Answers received from user and/or
     // set expicitly by forms.
     answers?: {
-        [key: string]: any
-    },
+        [key: string]: any;
+    };
 }
 ```

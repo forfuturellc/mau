@@ -9,16 +9,13 @@
  * Telegram bot instances.
  */
 
-
 // built-in modules
 const http = require("http");
-
 
 // installed modules
 const httpProxy = require("http-proxy");
 const ngrok = require("ngrok");
 const Tgfancy = require("tgfancy");
-
 
 // module variables
 const token = process.env.TELEGRAM_TOKEN;
@@ -35,13 +32,16 @@ const server = http.Server(requestListener);
 const bot = new Tgfancy(token);
 let index = 0;
 
-
 console.log("[*] opening a ngrok tunnel");
-ngrok.connect(port).then(function(url) {
-    console.log("[*] setting Telegram bot webhook to %s", url);
-    return bot.setWebHook(`${url}/bot${token}`);
-}).catch(error => { throw error; });
-
+ngrok
+    .connect(port)
+    .then(function (url) {
+        console.log("[*] setting Telegram bot webhook to %s", url);
+        return bot.setWebHook(`${url}/bot${token}`);
+    })
+    .catch((error) => {
+        throw error;
+    });
 
 function requestListener(req, res) {
     const botPort = botPorts[index];
@@ -52,7 +52,6 @@ function requestListener(req, res) {
     });
 }
 
-
-server.listen(port, function() {
+server.listen(port, function () {
     console.log("[*] proxy listening on port %d", port);
 });

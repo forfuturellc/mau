@@ -5,15 +5,12 @@
  * Copyright (c) 2017 Forfuture LLC <we@forfuture.co.ke>
  */
 
-
 // installed modules
 const redis = require("redis");
-
 
 // own modules
 const errors = require("../lib/errors");
 const SessionStore = require("./base");
-
 
 class RedisSessionStore extends SessionStore {
     /**
@@ -23,7 +20,7 @@ class RedisSessionStore extends SessionStore {
      * @param  {String} [options.prefix] Key prefix
      * @see https://github.com/NodeRedis/node_redis#rediscreateclient
      */
-    constructor(options={}) {
+    constructor(options = {}) {
         super();
         this.prefix = options.prefix || "";
         if (options.client) {
@@ -68,6 +65,5 @@ class RedisSessionStore extends SessionStore {
         return removed === 1;
     }
 }
-
 
 exports = module.exports = RedisSessionStore;

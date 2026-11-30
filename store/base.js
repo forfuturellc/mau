@@ -5,10 +5,8 @@
  * Copyright (c) 2017 Forfuture LLC <we@forfuture.co.ke>
  */
 
-
 // built-in modules
 const EventEmitter = require("events");
-
 
 /** SessionStore Class */
 class SessionStore extends EventEmitter {
@@ -21,7 +19,8 @@ class SessionStore extends EventEmitter {
      * @param  {String} sid Session ID
      * @returns {Promise<Session>}
      */
-    async get(sid) { // eslint-disable-line no-unused-vars
+    // eslint-disable-next-line no-unused-vars
+    async get(sid) {
         throw new Error("Not Implemented: SessionStore#get()");
     }
 
@@ -34,7 +33,8 @@ class SessionStore extends EventEmitter {
      *  have the session stored indefinitely.
      * @returns {Promise<void>}
      */
-    async put(sid, session, options) { // eslint-disable-line no-unused-vars
+    // eslint-disable-next-line no-unused-vars
+    async put(sid, session, options) {
         throw new Error("Not Implemented: SessionStore#put()");
     }
 
@@ -44,10 +44,10 @@ class SessionStore extends EventEmitter {
      * @returns {Promise<boolean>} Resolves to a boolean
      *  indicating whether the session has been removed.
      */
-    async del(sid) { // eslint-disable-line no-unused-vars
+    // eslint-disable-next-line no-unused-vars
+    async del(sid) {
         throw new Error("Not Implemented: SessionStore#del()");
     }
 }
-
 
 exports = module.exports = SessionStore;
