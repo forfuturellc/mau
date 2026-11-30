@@ -12,13 +12,13 @@ export namespace errors {
     class FormNotFoundError {}
 
     const I18nErrorCode: string;
-    class I18nError {}
+    class I18nError extends BaseError {}
 
     const QueryNotFoundErrorCode: string;
-    class QueryNotFoundError {}
+    class QueryNotFoundError extends BaseError {}
 
     const SessionErrorCode: string;
-    class SessionError {}
+    class SessionError extends BaseError {}
 
     const SessionUndoErrorCode: string;
     class SessionUndoError extends BaseError {
