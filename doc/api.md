@@ -41,6 +41,8 @@ allowing the sessions to be interchangeable between them.
         - [new exports.QueryNotFoundError([message])](#new_module_errors.QueryNotFoundError_new)
     - [.SessionError](#module_errors.SessionError)
         - [new exports.SessionError([message])](#new_module_errors.SessionError_new)
+    - [.SessionUndoError](#module_errors.SessionUndoError)
+        - [new exports.SessionUndoError(chatID, [message])](#new_module_errors.SessionUndoError_new)
 
 <a name="module_errors.BusyError"></a>
 
@@ -133,6 +135,25 @@ Error code is `"ESESS"`.
 | --------- | ----------------------------------------- | -------------------------- |
 | [message] | <code>String</code> \| <code>Error</code> | <code>Session error</code> |
 
+<a name="module_errors.SessionUndoError"></a>
+
+### errors.SessionUndoError
+
+SessionUndoError
+
+**Kind**: static class of [<code>errors</code>](#module_errors)  
+<a name="new_module_errors.SessionUndoError_new"></a>
+
+#### new exports.SessionUndoError(chatID, [message])
+
+Failed to undo session changes.
+Error code is `"ESESSUNDO"`.
+
+| Param     | Type                                       | Default                                     | Description                    |
+| --------- | ------------------------------------------ | ------------------------------------------- | ------------------------------ |
+| chatID    | <code>String</code> \| <code>Number</code> |                                             | Unique identifier for the chat |
+| [message] | <code>String</code> \| <code>Error</code>  | <code>Failed to undo session changes</code> |                                |
+
 ---
 
 <a name="FormSet"></a>
@@ -146,7 +167,7 @@ Error code is `"ESESS"`.
     - [.getForms()](#FormSet+getForms) ⇒ [<code>Array.&lt;Form&gt;</code>](#Form)
     - [.addForm(name, queries, [options])](#FormSet+addForm) ⇒ [<code>Form</code>](#Form)
     - [.processForm(name, chatID, ref, [options])](#FormSet+processForm)
-    - [.process(chatID, text, ref)](#FormSet+process)
+    - [.process(chatID, text, ref, [options])](#FormSet+process)
     - [.cancel(chatID)](#FormSet+cancel)
     - [._emitQuery(question, ref)](#FormSet+_emitQuery)
 
@@ -205,14 +226,16 @@ used as the actual reference.
 - <code>BusyError</code> if form is already being processed.
 - <code>FormNotFoundError</code> if form is not found.
 - <code>SessionError</code> if session is incompatible, or any error thrown by session store.
+- <code>SessionUndoError</code> if abort signal fires and undoing fails (emitted via error event).
 
-| Param             | Type                                         | Description                                |
-| ----------------- | -------------------------------------------- | ------------------------------------------ |
-| name              | <code>String</code>                          | Name of form                               |
-| chatID            | <code>String</code> \| <code>Number</code>   | Unique identifier for the originating chat |
-| ref               | <code>Object</code> \| <code>function</code> | Reference                                  |
-| [options]         | <code>Object</code>                          | Options                                    |
-| [options.answers] | <code>Object</code>                          | Initial answers hash                       |
+| Param             | Type                                         | Description                                                                       |
+| ----------------- | -------------------------------------------- | --------------------------------------------------------------------------------- |
+| name              | <code>String</code>                          | Name of form                                                                      |
+| chatID            | <code>String</code> \| <code>Number</code>   | Unique identifier for the originating chat                                        |
+| ref               | <code>Object</code> \| <code>function</code> | Reference                                                                         |
+| [options]         | <code>Object</code>                          | Options                                                                           |
+| [options.answers] | <code>Object</code>                          | Initial answers hash                                                              |
+| [options.signal]  | <code>AbortSignal</code>                     | AbortSignal to listen for abort events. When aborted, session changes are undone. |
 
 **Example** _(chatID as Number)_
 
@@ -242,7 +265,7 @@ formset.processForm(name, chatID, ref).catch(function (error) {
 
 <a name="FormSet+process"></a>
 
-### formSet.process(chatID, text, ref)
+### formSet.process(chatID, text, ref, [options])
 
 Process a message. This is a variant of `FormSet#processForm()`
 method. It tries to service the message using an active form,
@@ -253,12 +276,15 @@ which if not found, a `FormNotFoundError` error is thrown.
 
 - <code>FormNotFoundError</code> if form is not found.
 - <code>SessionError</code> if session is incompatible, or any error thrown by session store.
+- <code>SessionUndoError</code> if abort signal fires and undoing fails (emitted via error event).
 
-| Param  | Type                                         | Description                                |
-| ------ | -------------------------------------------- | ------------------------------------------ |
-| chatID | <code>String</code> \| <code>Number</code>   | Unique identifier for the originating chat |
-| text   | <code>String</code>                          | Text of the message                        |
-| ref    | <code>Object</code> \| <code>function</code> | Reference                                  |
+| Param            | Type                                         | Description                                                                       |
+| ---------------- | -------------------------------------------- | --------------------------------------------------------------------------------- |
+| chatID           | <code>String</code> \| <code>Number</code>   | Unique identifier for the originating chat                                        |
+| text             | <code>String</code>                          | Text of the message                                                               |
+| ref              | <code>Object</code> \| <code>function</code> | Reference                                                                         |
+| [options]        | <code>Object</code>                          | Options                                                                           |
+| [options.signal] | <code>AbortSignal</code>                     | AbortSignal to listen for abort events. When aborted, session changes are undone. |
 
 **Example**
 
