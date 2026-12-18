@@ -76,7 +76,7 @@ export class FormSet<Answers, Ref> {
         options?: {
             signal?: AbortSignal;
         },
-    ): Promise<void>;
+    ): Promise<Session<Answers>>;
 
     processForm(
         formName: string,
@@ -86,7 +86,7 @@ export class FormSet<Answers, Ref> {
             answers?: Answers;
             signal?: AbortSignal;
         },
-    ): Promise<void>;
+    ): Promise<Session<Answers>>;
 }
 
 export interface Query<Answers, Ref> {
@@ -160,7 +160,15 @@ export interface QueryController<Answers, Ref> {
     unsetAnswer<Key extends keyof Answers>(name: Key): void;
 }
 
-export interface Session {}
+export interface Session<Answers = Record<string, unknown>> {
+    answers?: Answers;
+    chatID: string;
+    choices?: Array<string | number>;
+    form: string;
+    query?: string;
+    text?: string;
+    version: number;
+}
 
 export class SessionStore {
     get(sid: string): Promise<Session>;

@@ -27,7 +27,7 @@ interface Session {
     text?: string;
 
     // Choices sent to the user.
-    choices?: integer[];
+    choices?: Array<string | number>;
 
     // Answers received from user and/or
     // set expicitly by forms.
