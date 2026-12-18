@@ -20,7 +20,7 @@
         "doc": "jsdoc2md --files lib/*.js store/*.js --template doc/api.hbs > doc/api.md",
         "format": "prettier --write {example,lib,store,test}'/**/*.js' '*.json' '*.md' '*.yml' '*.mjs' '*.ts' 'doc/**/*.md'",
         "test": "npm run test:format && npm run test:lint && npm run test:unit && npm run test:doc",
-        "test:doc": "jsdoc2md --files lib/*.js store/*.js --template doc/api.hbs | diff - doc/api.md",
+        "test:doc": "jsdoc2md --files lib/*.js store/*.js --template doc/api.hbs | prettier --parser markdown --stdin-filepath doc/api.md | diff - doc/api.md",
         "test:format": "prettier --check {example,lib,store,test}'/**/*.js' '*.json' '*.md' '*.yml' '*.mjs' '*.ts' 'doc/**/*.md'",
         "test:lint": "eslint {example,lib,store,test}'/**/*.js'",
         "test:unit": "c8 --reporter=text mocha --exit -R spec 'test/unit/**/*.js'"
