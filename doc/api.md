@@ -166,8 +166,8 @@ Error code is `"ESESSUNDO"`.
     - [new FormSet([options])](#new_FormSet_new)
     - [.getForms()](#FormSet+getForms) ⇒ [<code>Array.&lt;Form&gt;</code>](#Form)
     - [.addForm(name, queries, [options])](#FormSet+addForm) ⇒ [<code>Form</code>](#Form)
-    - [.processForm(name, chatID, ref, [options])](#FormSet+processForm)
-    - [.process(chatID, text, ref, [options])](#FormSet+process)
+    - [.processForm(name, chatID, ref, [options])](#FormSet+processForm) ⇒ <code>Promise.&lt;Session&gt;</code>
+    - [.process(chatID, text, ref, [options])](#FormSet+process) ⇒ <code>Promise.&lt;Session&gt;</code>
     - [.cancel(chatID)](#FormSet+cancel)
     - [._emitQuery(question, ref)](#FormSet+_emitQuery)
 
@@ -210,7 +210,7 @@ Add a new form to this set.
 
 <a name="FormSet+processForm"></a>
 
-### formSet.processForm(name, chatID, ref, [options])
+### formSet.processForm(name, chatID, ref, [options]) ⇒ <code>Promise.&lt;Session&gt;</code>
 
 Process the message using a certain form.
 
@@ -221,6 +221,7 @@ If `ref` is a Function, it is invoked once and its return value
 used as the actual reference.
 
 **Kind**: instance method of [<code>FormSet</code>](#FormSet)  
+**Returns**: <code>Promise.&lt;Session&gt;</code> - updated session  
 **Throws**:
 
 - <code>BusyError</code> if form is already being processed.
@@ -265,13 +266,14 @@ formset.processForm(name, chatID, ref).catch(function (error) {
 
 <a name="FormSet+process"></a>
 
-### formSet.process(chatID, text, ref, [options])
+### formSet.process(chatID, text, ref, [options]) ⇒ <code>Promise.&lt;Session&gt;</code>
 
 Process a message. This is a variant of `FormSet#processForm()`
 method. It tries to service the message using an active form,
 which if not found, a `FormNotFoundError` error is thrown.
 
 **Kind**: instance method of [<code>FormSet</code>](#FormSet)  
+**Returns**: <code>Promise.&lt;Session&gt;</code> - updated session  
 **Throws**:
 
 - <code>FormNotFoundError</code> if form is not found.
